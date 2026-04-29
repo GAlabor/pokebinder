@@ -931,6 +931,11 @@
       .page-mode-option {
         appearance: none;
         -webkit-appearance: none;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: manipulation;
+        outline: none;
         width: 44px;
         height: 34px;
         border: 0;
@@ -953,11 +958,11 @@
         background: rgba(255, 255, 255, 0.48);
       }
       .page-mode-option:active {
-        transform: scale(0.96);
+        transform: none;
       }
+      .page-mode-option:focus,
       .page-mode-option:focus-visible {
-        outline: 2px solid rgba(47, 100, 255, 0.26);
-        outline-offset: 3px;
+        outline: none;
       }
       .page-mode-option.is-selected {
         color: #ffffff;
@@ -972,23 +977,33 @@
         gap: 10px;
       }
       .slot-preview-card {
+        position: relative;
+        z-index: 0;
         min-width: 0;
         padding: 10px 11px;
         border-radius: 20px;
         background: rgba(248, 251, 255, 0.72);
         border: 1px solid rgba(120, 146, 207, 0.14);
+        background-clip: border-box;
+        overflow: hidden;
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82);
+        transform: translate3d(0, 0, 0);
+        transform-origin: center;
+        will-change: transform, box-shadow, background-color;
         transition:
-          transform 0.16s ease,
+          transform 0.18s ease,
           background-color 0.16s ease,
-          box-shadow 0.16s ease;
+          box-shadow 0.16s ease,
+          border-color 0.16s ease;
       }
       .slot-preview-card.is-active {
-        background: rgba(238, 244, 255, 0.98);
+        z-index: 1;
+        background: rgba(120, 130, 150, 0.24);
+        border-color: rgba(120, 146, 207, 0.14);
         box-shadow:
-          0 10px 20px rgba(47, 100, 255, 0.12),
-          inset 0 1px 0 rgba(255, 255, 255, 0.9);
-        transform: translateY(-1px);
+          0 4px 10px rgba(0, 0, 0, 0.10),
+          inset 0 1px 0 rgba(255, 255, 255, 0.34);
+        transform: translate3d(0, -2px, 0);
       }
       .slot-preview-label {
         margin: 0 0 3px;
@@ -1296,6 +1311,98 @@
         }
       }
     
+      .album-detail-view {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 8px 0 0;
+      }
+      .album-detail-view.is-hidden {
+        display: none;
+      }
+      .album-detail-topbar {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 4px 0;
+        margin-bottom: 6px;
+        min-height: 44px;
+      }
+      .album-detail-title-wrap {
+        position: absolute;
+        left: 56px;
+        right: 56px;
+        top: 50%;
+        transform: translateY(-50%);
+        padding: 0;
+        text-align: center;
+        pointer-events: none;
+      }
+      .album-detail-title {
+        margin: 0;
+        font-size: clamp(18px, 2.3vh, 22px);
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+        font-weight: 850;
+        color: #1c2e5a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .album-detail-empty {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: clamp(12px, 2.2vh, 18px);
+        padding: clamp(10px, 2vh, 18px) 8px 0;
+      }
+      .card-placeholder-wrap {
+        margin-bottom: 28px;
+        filter: drop-shadow(0 18px 22px rgba(57, 91, 176, 0.10));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .empty-card-icon {
+        width: 152px;
+        height: 208px;
+        border: 8px solid #d9d9de;
+        border-radius: 22px;
+        position: relative;
+        background: rgba(255, 255, 255, 0.42);
+      }
+      .empty-card-ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 78px;
+        height: 78px;
+        border: 6px solid #d0d0d5;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+      }
+      .empty-card-ring::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 28px;
+        height: 28px;
+        border: 6px solid #d0d0d5;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+      }
+      .album-detail-empty h1 {
+        max-width: 300px;
+      }
+
 
 .quick-actions {
         width: calc(100% - 8px);
@@ -1646,36 +1753,96 @@
                     <div class="page-mode-toggle" role="radiogroup" aria-label="Seleziona tipo pagina">
                       <button
                         class="page-mode-option is-selected"
-                        id="pageModeFrontBtn"
-                        type="button"
-                        role="radio"
-                        aria-checked="true"
-                        data-page-mode="front"
-                      >F</button>
-                      <button
-                        class="page-mode-option"
                         id="pageModeFrontBackBtn"
                         type="button"
                         role="radio"
-                        aria-checked="false"
+                        aria-checked="true"
                         data-page-mode="front-back"
                       >F/R</button>
+                      <button
+                        class="page-mode-option"
+                        id="pageModeFrontBtn"
+                        type="button"
+                        role="radio"
+                        aria-checked="false"
+                        data-page-mode="front"
+                      >F</button>
                     </div>
                   </div>
 
                   <div class="slot-preview" aria-live="polite">
-                    <div class="slot-preview-card is-active" id="frontSlotCard">
-                      <p class="slot-preview-label">Fronte</p>
-                      <p class="slot-preview-value">slot totali <strong id="frontSlotTotal">108</strong></p>
-                    </div>
-                    <div class="slot-preview-card" id="frontBackSlotCard">
+                    <div class="slot-preview-card is-active" id="frontBackSlotCard">
                       <p class="slot-preview-label">Fronte - Retro</p>
                       <p class="slot-preview-value">slot totali <strong id="frontBackSlotTotal">216</strong></p>
+                    </div>
+                    <div class="slot-preview-card" id="frontSlotCard">
+                      <p class="slot-preview-label">Fronte</p>
+                      <p class="slot-preview-value">slot totali <strong id="frontSlotTotal">108</strong></p>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
+          </section>
+
+          <section
+            class="album-detail-view is-hidden"
+            id="albumDetailView"
+            aria-label="Dettaglio album"
+          >
+            <div class="album-detail-topbar">
+              <button
+                class="glass-icon-btn"
+                id="backToAlbumsBtn"
+                type="button"
+                aria-label="Torna agli album"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M15 18l-6-6 6-6"></path>
+                </svg>
+              </button>
+              <div class="album-detail-title-wrap">
+                <h2 class="album-detail-title" id="albumDetailTitle">Album</h2>
+              </div>
+              <button
+                class="glass-icon-btn is-confirm"
+                id="albumDetailAddBtn"
+                type="button"
+                aria-label="Aggiungi carta"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5v14"></path>
+                  <path d="M5 12h14"></path>
+                </svg>
+              </button>
+            </div>
+
+            <section class="album-detail-empty" id="albumDetailEmptyState">
+              <div class="card-placeholder-wrap" aria-hidden="true">
+                <div class="empty-card-icon">
+                  <div class="empty-card-ring"></div>
+                </div>
+              </div>
+              <h1>Album vuoto</h1>
+              <p class="lead">Aggiungi una carta per iniziare a riempire questo album.</p>
+              <button class="cta" id="addFirstCardBtn" type="button">
+                Aggiungi prima carta
+              </button>
+            </section>
           </section>
         </section>
 
@@ -1852,13 +2019,18 @@
           contextEditBtn: $("#contextEditBtn"),
           contextRenameBtn: $("#contextRenameBtn"),
           contextDeleteBtn: $("#contextDeleteBtn"),
+          albumDetailView: $("#albumDetailView"),
+          albumDetailTitle: $("#albumDetailTitle"),
+          backToAlbumsBtn: $("#backToAlbumsBtn"),
+          albumDetailAddBtn: $("#albumDetailAddBtn"),
+          addFirstCardBtn: $("#addFirstCardBtn"),
         };
 
         const DEFAULT_ALBUM = Object.freeze({
           color: "#4f83ff",
           totalPages: 12,
           slotsPerPage: 9,
-          pageMode: "front",
+          pageMode: "front-back",
         });
         const LONG_PRESS_MS = 500;
         const MOVE_TOLERANCE_PX = 12;
@@ -1877,6 +2049,7 @@
           contextOpenedAt: 0,
           lastContextActionAt: 0,
           press: null,
+          currentAlbum: null,
         };
 
         const stopEvent = (event) => {
@@ -1960,14 +2133,28 @@
           els.frontBackSlotCard.classList.toggle("is-active", isFrontBack);
         }
 
+        function clearPageModeButtonState() {
+          [els.pageModeFrontBackBtn, els.pageModeFrontBtn].forEach((button) => {
+            button.blur();
+            button.classList.remove("is-pressing");
+          });
+          if (document.activeElement?.classList?.contains("page-mode-option")) {
+            document.activeElement.blur();
+          }
+        }
+
         function setPageMode(mode) {
-          state.selectedPageMode = mode === "front-back" ? "front-back" : "front";
-          const isFrontBack = state.selectedPageMode === "front-back";
-          els.pageModeFrontBtn.classList.toggle("is-selected", !isFrontBack);
-          els.pageModeFrontBackBtn.classList.toggle("is-selected", isFrontBack);
-          els.pageModeFrontBtn.setAttribute("aria-checked", String(!isFrontBack));
-          els.pageModeFrontBackBtn.setAttribute("aria-checked", String(isFrontBack));
+          state.selectedPageMode = mode === "front" ? "front" : "front-back";
+          const options = [els.pageModeFrontBackBtn, els.pageModeFrontBtn];
+          options.forEach((button) => {
+            const selected = button.dataset.pageMode === state.selectedPageMode;
+            button.classList.toggle("is-selected", selected);
+            button.setAttribute("aria-checked", String(selected));
+          });
           updateSlotPreview();
+          clearPageModeButtonState();
+          requestAnimationFrame(clearPageModeButtonState);
+          setTimeout(clearPageModeButtonState, 80);
         }
 
         function getEffectiveTotalSlots(totalPages, slotsPerPage, pageMode) {
@@ -2018,7 +2205,7 @@
         }
 
         function renderAlbum(albumNode) {
-          const { name, color, totalPages, slotsPerPage, pageMode = "front" } = albumNode.albumData;
+          const { name, color, totalPages, slotsPerPage, pageMode = "front-back" } = albumNode.albumData;
           const totalSlots = getEffectiveTotalSlots(totalPages, slotsPerPage, pageMode);
           $(".album-name", albumNode).textContent = name;
           $(".album-title", albumNode).textContent = name;
@@ -2045,10 +2232,12 @@
 
         function setView(view) {
           const isForm = view === "form";
-          els.homeView.classList.toggle("is-hidden", isForm);
+          const isDetail = view === "detail";
+          els.homeView.classList.toggle("is-hidden", isForm || isDetail);
           els.addAlbumView.classList.toggle("is-hidden", !isForm);
-          els.bottomNav.classList.toggle("is-hidden", isForm);
-          els.content.classList.toggle("is-form-open", isForm);
+          els.albumDetailView.classList.toggle("is-hidden", !isDetail);
+          els.bottomNav.classList.toggle("is-hidden", isForm || isDetail);
+          els.content.classList.toggle("is-form-open", isForm || isDetail);
         }
 
         function setSelectedColor(color, triggerButton = null) {
@@ -2077,13 +2266,25 @@
         }
 
         function fillFormFromAlbum(albumNode) {
-          const { name, color, totalPages, slotsPerPage, pageMode = "front" } = albumNode.albumData;
+          const { name, color, totalPages, slotsPerPage, pageMode = "front-back" } = albumNode.albumData;
           state.editingAlbum = albumNode;
           els.albumNameInput.value = name;
           els.totalPagesInput.value = totalPages;
           els.slotsPerPageInput.value = slotsPerPage;
           setPageMode(pageMode);
           setSelectedColor(color);
+        }
+
+        function openAlbumDetail(albumNode) {
+          if (!albumNode?.albumData) return;
+          state.currentAlbum = albumNode;
+          els.albumDetailTitle.textContent = albumNode.albumData.name || "Album";
+          setView("detail");
+        }
+
+        function closeAlbumDetail() {
+          state.currentAlbum = null;
+          setView("home");
         }
 
         function openAlbumForm(albumNode = null) {
@@ -2106,6 +2307,9 @@
               getAlbumDataFromForm(state.editingAlbum.albumData.name),
             );
             renderAlbum(state.editingAlbum);
+            if (state.currentAlbum === state.editingAlbum) {
+              els.albumDetailTitle.textContent = state.editingAlbum.albumData.name || "Album";
+            }
             closeAlbumForm();
             return;
           }
@@ -2221,6 +2425,7 @@
           delete(albumNode) {
             albumNode.remove();
             if (state.editingAlbum === albumNode) state.editingAlbum = null;
+            if (state.currentAlbum === albumNode) closeAlbumDetail();
             syncEmptyState();
           },
         };
@@ -2309,11 +2514,16 @@
                 press.cover.releasePointerCapture?.(event.pointerId);
             } catch {}
             const blockClick = press.triggered || press.moved;
+            const albumNode = press.albumNode;
             resetPressState();
             if (blockClick) {
               event.preventDefault();
               clearTextSelection();
+              return;
             }
+            event.preventDefault();
+            clearTextSelection();
+            openAlbumDetail(albumNode);
           },
         );
 
@@ -2400,8 +2610,18 @@
         });
         on(els.totalPagesInput, "input change", updateSlotPreview);
         on(els.slotsPerPageInput, "input change", updateSlotPreview);
-        els.pageModeFrontBtn.addEventListener("click", () => setPageMode("front"));
-        els.pageModeFrontBackBtn.addEventListener("click", () => setPageMode("front-back"));
+        [els.pageModeFrontBackBtn, els.pageModeFrontBtn].forEach((button) => {
+          on(button, "pointerdown touchstart", () => button.classList.add("is-pressing"), { passive: true });
+          on(button, "pointerup pointercancel touchend touchcancel mouseup mouseleave", clearPageModeButtonState, { passive: true });
+        });
+        els.pageModeFrontBackBtn.addEventListener("click", (event) => {
+          event.preventDefault();
+          setPageMode("front-back");
+        });
+        els.pageModeFrontBtn.addEventListener("click", (event) => {
+          event.preventDefault();
+          setPageMode("front");
+        });
         els.closeAddAlbumBtn.addEventListener("click", closeAlbumForm);
         els.saveAlbumBtn.addEventListener("click", saveAlbum);
         els.priceToggleBtn.addEventListener("click", () => {
@@ -2433,6 +2653,13 @@
           if (performance.now() - state.contextOpenedAt < 320)
             return stopEvent(event);
           closeContextMenu();
+        });
+
+        els.backToAlbumsBtn.addEventListener("click", closeAlbumDetail);
+        [els.albumDetailAddBtn, els.addFirstCardBtn].forEach((button) => {
+          button.addEventListener("click", () => {
+            // Placeholder pronto: qui andrà agganciato il flusso camera/album/API.
+          });
         });
 
         loadOwnerName();
